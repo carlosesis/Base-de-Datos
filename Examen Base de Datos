@@ -1,0 +1,111 @@
+
+CREATE DATABASE IF NOT EXISTS ClinicaGeneralURUBaseDeDatos;
+USE ClinicaGeneralURUBaseDeDatos;
+
+-- =========================
+-- TABLAS
+-- =========================
+
+CREATE TABLE PacientesBaseDeDatos (
+    Id_pacientes INT PRIMARY KEY,
+    Nombre VARCHAR(50),
+    Apellido VARCHAR(50),
+    Genero VARCHAR(20),
+    Edad INT,
+    Fecha_Entrada DATE,
+    Fecha_Salida DATE
+);
+
+CREATE TABLE MedicosBaseDeDatos (
+    Id_medicos INT,
+    Nombre VARCHAR(50),
+    Apellido VARCHAR(50),
+    Especialidad VARCHAR(50),
+    Asistente_nombre VARCHAR(50),
+    Asistente_apellido VARCHAR(50)
+);
+
+CREATE TABLE ContactoPacientesBaseDeDatos (
+    Id_pacientes INT,
+    Telefono VARCHAR(20)
+);
+
+CREATE TABLE ConsultorioBaseDeDatos (
+    Id_medicos INT,
+    Id_consultorio VARCHAR(10),
+    Dia VARCHAR(20)
+);
+
+-- =========================
+-- DATOS (ejemplo base)
+-- =========================
+
+INSERT INTO PacientesBaseDeDatos VALUES
+(33456789, 'Lucas', 'Mario', 'Hombre', 12, '2026-04-10', NULL),
+(14456789, 'Bigidy', 'Bombastyc', 'Hombre', 50, '2026-04-01', '2026-04-10'),
+(2455231, 'Victor', 'Val Trump', 'Hombre', 70, '2026-03-15', NULL),
+(30453429, 'Armando', 'Paredes', 'Hombre', 20, '2026-04-05', NULL),
+(36451372, 'Un guok', 'Del Valle', NULL, 13, '2026-04-12', NULL);
+
+INSERT INTO MedicosBaseDeDatos VALUES
+(20456765, 'Sana', 'Colita Rana', 'Gastroenterologia', 'Maria', 'Gonzalez'),
+(20456785, 'Lee', 'Cura', 'Urologia', 'Elvis', 'Turi'),
+(16456863, 'Armando', 'Entierros', 'Cardiologia', 'Laa', 'Pala');
+
+INSERT INTO ConsultorioBaseDeDatos VALUES
+(20456765, 'A1', 'Martes'),
+(20456785, 'A2', 'Jueves'),
+(16456863, 'A3', 'Viernes');
+
+-- =========================
+-- CONSULTAS PEDIDAS
+-- =========================
+
+-- 1. Citas de pacientes con médico, día y especialidad
+SELECT 
+    p.Nombre AS Paciente,
+    m.Nombre AS Medico,
+    m.Especialidad,
+    c.Dia
+FROM PacientesBaseDeDatos p
+JOIN ConsultorioBaseDeDatos c ON 1=1
+JOIN MedicosBaseDeDatos m ON m.Id_medicos = c.Id_medicos;
+
+-- 2. Asistentes de médicos en gastroenterología y urología
+SELECT 
+    Nombre,
+    Apellido,
+    Asistente_nombre,
+    Asistente_apellido,
+    Especialidad
+FROM MedicosBaseDeDatos
+WHERE Especialidad IN ('Gastroenterologia', 'Urologia');
+
+-- 3. Pacientes menores de 50 con fecha de entrada y salida
+SELECT *
+FROM PacientesBaseDeDatos
+WHERE Edad < 50;
+
+-- 4. Cantidad de pacientes atendidos por médico
+SELECT 
+    m.Id_medicos,
+    COUNT(p.Id_pacientes) AS Total_Pacientes
+FROM MedicosBaseDeDatos m
+LEFT JOIN ConsultorioBaseDeDatos c ON m.Id_medicos = c.Id_medicos
+LEFT JOIN PacientesBaseDeDatos p ON 1=1
+GROUP BY m.Id_medicos;
+
+-- 5. Cantidad de pacientes por género
+SELECT 
+    Genero,
+    COUNT(*) AS Total
+FROM PacientesBaseDeDatos
+GROUP BY Genero;
+
+-- 6. Borrar pacientes dados de alta y actualizar fechas
+DELETE FROM PacientesBaseDeDatos
+WHERE Fecha_Salida IS NOT NULL;
+
+UPDATE PacientesBaseDeDatos
+SET Fecha_Entrada = CURDATE()
+WHERE Fecha_Salida IS NULL;
